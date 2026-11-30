@@ -1,0 +1,141 @@
+---
+title: "Full runnable example: movement, scripts and settings tabs"
+sidebarTitle: "Full example"
+description: "A complete PillDock script with Home, Scripts and Settings tabs using a Slider, Toggle, dynamic Dropdown, Colorpicker, Keybind and notifications."
+keywords: ["example", "full script", "Dropdown Refresh", "Colorpicker", "Keybind"]
+---
+
+This script creates a window with three tabs: Home for movement controls, Scripts for a dynamic Dropdown, and Settings for a Colorpicker, a Keybind and a button that minimizes the dock.
+
+```lua
+local PillDock = loadstring(game:HttpGet("https://nucleusflux.vercel.app/o/o2Y2pdW"))()
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create the bottom pill dock window
+local Window = PillDock:CreateWindow({
+    Name = "MyPillDock",
+    Folder = "MyPillDockSettings",
+    Width = 540,
+    PanelHeight = 360,
+    Time = true,
+    ShowAvatar = true,
+    AvatarProfileTab = true,
+    ShowCloseButton = true,
+    ToggleKey = Enum.KeyCode.RightControl,
+})
+
+-- Tab 1: Home
+local HomeTab = Window:AddTab({
+    Name = "Home",
+    Icon = "house",
+    Title = "Home",
+    Subtitle = "Character movement & quick tools",
+})
+
+HomeTab:AddSection("Movement")
+
+local WalkSpeedSlider = HomeTab:AddSlider({
+    Name = "WalkSpeed",
+    Min = 16,
+    Max = 120,
+    Default = 16,
+    Increment = 1,
+    Suffix = " studs/s",
+    Flag = "WalkSpeed",
+    Callback = function(value)
+        local char = LocalPlayer and LocalPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.WalkSpeed = value
+        end
+    end,
+})
+
+HomeTab:AddToggle({
+    Name = "Sprint Boost",
+    Description = "Switches WalkSpeed between 16 and 48",
+    Default = false,
+    Flag = "SprintBoost",
+    Callback = function(enabled)
+        WalkSpeedSlider:Set(enabled and 48 or 16)
+    end,
+})
+
+-- Tab 2: Scripts (Dropdown Refresh + Multi-Select + Input)
+local CodeTab = Window:AddTab({
+    Name = "Scripts",
+    Icon = "code-xml",
+    Title = "Scripts & Tools",
+    Subtitle = "Dynamic dropdowns & console runner",
+})
+
+CodeTab:AddSection("Dynamic Dropdown")
+
+local CategoryDropdown = CodeTab:Dropdown({
+    Title = "Category",
+    Options = { "Category 1", "Category 2", "Category 3" },
+    Default = "Category 1",
+    Flag = "SelectedCategory",
+    Callback = function(selected)
+        print("Selected category:", selected)
+    end,
+})
+
+CodeTab:AddButton({
+    Name = "Refresh Categories",
+    Description = "Updates dropdown to New Category A & B",
+    Callback = function()
+        CategoryDropdown:Refresh({ "New Category A", "New Category B" })
+        Window:Notify({
+            Title = "Refreshed",
+            Content = "Category options updated.",
+            Type = "Success",
+            Duration = 2.5,
+        })
+    end,
+})
+
+-- Tab 3: Settings (Colorpicker + Keybind + Minimize)
+local SettingsTab = Window:AddTab({
+    Name = "Settings",
+    Icon = "settings",
+    Title = "Settings",
+    Subtitle = "Appearance & dock controls",
+})
+
+SettingsTab:AddSection("Appearance")
+
+SettingsTab:Colorpicker({
+    Title = "Highlight Color",
+    Default = Color3.fromRGB(0, 255, 0),
+    Flag = "HighlightColor",
+    Callback = function(color)
+        print("Chosen color:", color)
+    end,
+})
+
+SettingsTab:AddKeybind({
+    Name = "Quick Close Tab",
+    Default = Enum.KeyCode.RightShift,
+    Flag = "QuickCloseTabKey",
+    Callback = function()
+        Window:CloseTab()
+    end,
+})
+
+SettingsTab:AddButton({
+    Name = "Hide Navigation Bar",
+    Callback = function()
+        Window:Minimize()
+    end,
+})
+
+Window:Notify({
+    Title = "PillDock Ready",
+    Content = "Click your Avatar on the right for Theme Manager & Config Manager.",
+    Type = "Info",
+    Duration = 4,
+})
+```

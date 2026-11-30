@@ -1,0 +1,71 @@
+---
+title: "Tabs API: add tabs, bind custom GUIs and control panels"
+sidebarTitle: "Tabs API"
+description: "Use Window:AddTab to add dock tabs with icons, titles and callbacks, bind a custom GUI to a tab, and open, close or badge tabs with Tab methods."
+keywords: ["AddTab", "Tab", "CustomGui", "BindGui", "SetBadge", "OnOpen"]
+---
+
+The Tabs API adds circular icon buttons to the dock, each of which opens its own panel above the bar. This page covers the `Window:AddTab(config)` options, how to bind a custom GUI to a tab, and the methods on the returned `Tab` object.
+
+## `Window:AddTab(config)`
+
+Adds a tab button to the dock. Clicking/tapping a tab opens its panel upward above the bar; clicking another tab switches cleanly; clicking the currently opened tab closes it.
+
+```lua
+local PlayersTab = Window:AddTab({
+    Name = "Players",
+    Icon = "users",
+    Title = "Player Utilities",
+    Subtitle = "Live server player tools",
+    PanelHeight = 360,
+    CustomGui = nil,
+    OnOpen = function(tab)
+        print("Opened:", tab.Name)
+    end,
+    OnClose = function(tab)
+        print("Closed:", tab.Name)
+    end,
+})
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"Tab N"` | Internal name and desktop hover tooltip label. |
+| `Icon` | `string \| number` | `nil` | Any Lucide icon name (e.g. `"house"`, `"swords"`, `"code-xml"`, `"gamepad-2"`), numeric Roblox asset ID, `"rbxassetid://..."`, or short fallback glyph text. |
+| `Title` | `string` | `config.Name` | Heading text shown in the open panel header. |
+| `Subtitle` | `string` | `""` | Optional subtitle line below the panel header title. |
+| `PanelHeight` | `number` | `Window` default | Optional custom panel height (px) for this tab. |
+| `CustomGui` | `GuiObject \| ScreenGui` | `nil` | Optional custom GUI to toggle instead of PillDock's built-in panel. |
+| `OnOpen` | `function(tab)` | `nil` | Fired whenever this tab opens. |
+| `OnClose` | `function(tab)` | `nil` | Fired whenever this tab closes or switches away. |
+
+## Binding a Custom GUI
+
+You can bind any standalone `Frame` or `ScreenGui` to a tab either in `Window:AddTab({ CustomGui = myGui })` or later using `Tab:BindGui(myGui)`:
+
+```lua
+local MyCustomFrame = Instance.new("Frame")
+MyCustomFrame.Size = UDim2.fromOffset(320, 200)
+MyCustomFrame.Position = UDim2.fromScale(0.5, 0.5)
+MyCustomFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+
+local CustomTab = Window:AddTab({
+    Name = "Custom",
+    Icon = "layers",
+    CustomGui = MyCustomFrame,
+})
+
+-- Or bind / replace later:
+-- CustomTab:BindGui(MyCustomFrame)
+```
+
+## Tab Methods
+
+| Method | Description |
+| :--- | :--- |
+| `Tab:Open()` | Opens this tab (does nothing if already open). |
+| `Tab:Close()` | Closes this tab if it is currently open. |
+| `Tab:Toggle()` | Opens this tab if closed, or closes it if open. |
+| `Tab:IsOpen()` | Returns `boolean` indicating whether this tab is active. |
+| `Tab:BindGui(guiObject)` | Binds (or unbinds with `nil`) a custom `GuiObject` or `ScreenGui` to this tab. |
+| `Tab:SetBadge(show)` | Shows (`true`) or hides (`false`) a small red notification dot on the tab icon. |

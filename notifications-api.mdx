@@ -1,0 +1,27 @@
+---
+title: "Notifications API: top-right toast messages"
+sidebarTitle: "Notifications API"
+description: "Show top-right toast notifications with Window:Notify, using Info, Success, Warning or Error types, a title, content and a duration in seconds."
+keywords: ["Notify", "notifications", "toast", "Window:Notify"]
+---
+
+Notifications appear cleanly in the **top-right corner** so they never overlap the bottom dock or mobile jump controls.
+
+```lua
+Window:Notify({
+    Title = "Config Saved",
+    Content = "Saved settings to default.json",
+    Type = "Success", -- "Info" | "Success" | "Warning" | "Error"
+    Duration = 3.5,
+})
+
+-- Shorthand string form (Linoria-compatible):
+Window:Notify("Quick message!", 3)
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Title` | `string` | `"Notification"` | Bold toast title. |
+| `Content` | `string` | `""` | Wrapped toast message body. |
+| `Type` | `string` | `"Info"` | Accent style & icon: `"Info"`, `"Success"`, `"Warning"`, `"Error"`. |
+| `Duration` | `number` | `3.5` | Seconds before auto-dismissing. |

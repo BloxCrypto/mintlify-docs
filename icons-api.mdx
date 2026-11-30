@@ -1,0 +1,31 @@
+---
+title: "Icons API: 1,630+ Lucide icons and custom icons"
+sidebarTitle: "Icons API"
+description: "Use the full Lucide icon pack in PillDock with name aliases, numeric asset IDs, PillDock:GetIcon, the PillDock.Icons table and RegisterIcon."
+keywords: ["icons", "Lucide", "GetIcon", "RegisterIcon", "rbxassetid"]
+---
+
+PillDock ships with the **full Lucide icon pack** (all **1,630 icons** plus **26 backwards-compatible aliases** for Lucide v0.3 → v0.4+/v0.5+ renames like `"home"` → `"house"`, `"code-2"` → `"code-xml"`, `"check-circle"` → `"circle-check"`, `"x-circle"` → `"circle-x"`, `"alert-triangle"` → `"triangle-alert"`, `"grid"` → `"layout-grid"`, `"unlock"` → `"lock-open"`).
+
+## Supported Input Formats
+
+Anywhere an icon is accepted (such as `Window:AddTab({ Icon = ... })` or `PillDock:GetIcon(...)`), you can pass:
+- Exact Lucide icon name: `"house"`, `"users"`, `"code-xml"`, `"settings"`, `"swords"`, `"flame"`, `"gamepad-2"`, `"sparkles"`
+- Prefixed, uppercase, underscore, or space variants: `"lucide-flame"`, `"lucide:gamepad-2"`, `"Gamepad_2"`, `"alarm clock"`
+- Legacy aliases: `"home"`, `"players"`, `"code-2"`, `"check-circle"`, `"alert-triangle"`
+- Raw numeric Roblox asset ID (`127889862453151` or `"127889862453151"`) or `"rbxassetid://127889862453151"`
+
+## Methods & Table
+
+```lua
+-- Resolve any icon name to an "rbxassetid://..." string (or nil if not found)
+local swordAsset = PillDock:GetIcon("swords")
+local houseAsset = PillDock:GetIcon("home") -- resolves via alias to "house"
+
+-- Direct table access (all 1,656 icon & alias keys map to "rbxassetid://..." strings)
+local flameAsset = PillDock.Icons["flame"]
+
+-- Register your own custom icon
+PillDock:RegisterIcon("my-logo", 1234567890)
+local CustomTab = Window:AddTab({ Name = "Brand", Icon = "my-logo" })
+```

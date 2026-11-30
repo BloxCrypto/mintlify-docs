@@ -1,0 +1,63 @@
+---
+title: "Quick start: window, tab, toggle and slider"
+sidebarTitle: "Quick start"
+description: "Create a PillDock window with a Home tab, a God Mode toggle, a WalkSpeed slider and a success notification using a short Luau script."
+keywords: ["quick start", "CreateWindow", "AddTab", "AddToggle", "AddSlider"]
+---
+
+This script loads PillDock, creates a window and a Home tab, adds a toggle and a slider, and shows a notification once everything is ready.
+
+```lua
+local PillDock = loadstring(game:HttpGet("https://nucleusflux.vercel.app/o/o2Y2pdW"))()
+
+local Window = PillDock:CreateWindow({
+    Name = "MyHub",
+    Folder = "MyHubSettings",
+    Width = 540,
+    PanelHeight = 360,
+    Time = true,
+    ShowAvatar = true,
+    AvatarProfileTab = true,
+    ShowCloseButton = true,
+    ToggleKey = Enum.KeyCode.RightControl,
+})
+
+local HomeTab = Window:AddTab({
+    Name = "Home",
+    Icon = "house", -- or "home"
+    Title = "Dashboard",
+    Subtitle = "Core controls",
+})
+
+HomeTab:AddSection("Player")
+
+HomeTab:AddToggle({
+    Name = "God Mode",
+    Description = "Example toggle with description",
+    Default = false,
+    Flag = "GodMode",
+    Callback = function(state)
+        print("God Mode:", state)
+    end,
+})
+
+HomeTab:AddSlider({
+    Name = "WalkSpeed",
+    Min = 16,
+    Max = 120,
+    Default = 16,
+    Increment = 1,
+    Suffix = " studs/s",
+    Flag = "WalkSpeed",
+    Callback = function(value)
+        print("WalkSpeed:", value)
+    end,
+})
+
+Window:Notify({
+    Title = "Loaded",
+    Content = "Click any tab icon to open its panel, or X to hide the dock.",
+    Type = "Success",
+    Duration = 3.5,
+})
+```

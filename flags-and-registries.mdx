@@ -1,0 +1,18 @@
+---
+title: "Flags and global registries for element values"
+sidebarTitle: "Flags & registries"
+description: "Read element values from PillDock.Flags and control elements through the Window.Toggles, Window.Options, PillDock.Toggles and PillDock.Options registries."
+keywords: ["Flags", "registries", "Window.Toggles", "Window.Options", "PillDock.Flags"]
+---
+
+Every control given a `Flag = "..."` automatically writes its latest value into `PillDock.Flags[flag]`. All controls are also registered by flag (or `"<TabName>/<ElementName>"`) in `Window.Toggles` / `Window.Options` (and globally in `PillDock.Toggles` / `PillDock.Options`):
+
+```lua
+-- Read current values anywhere in your script:
+local speed = PillDock.Flags.WalkSpeed
+local sprint = PillDock.Flags.SprintBoost
+
+-- Access element APIs via Window registries:
+Window.Toggles["SprintBoost"]:Set(true)
+Window.Options["WalkSpeed"]:Set(50)
+```

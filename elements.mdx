@@ -1,0 +1,374 @@
+---
+title: "Elements: sections, buttons, toggles, sliders and more"
+sidebarTitle: "Elements"
+description: "Reference for every PillDock element: Section, Divider, Label, Paragraph, Button, Toggle, Slider, Dropdown, Input, Keybind and Colorpicker."
+keywords: ["elements", "Toggle", "Slider", "Dropdown", "Input", "Keybind", "Colorpicker", "Button"]
+---
+
+All elements below are created on a `Tab` (including `Window.AvatarTab`) and scroll automatically inside the tab's panel.
+
+Interactive elements (`Toggle`, `Slider`, `Dropdown`, `Input`, `Keybind`, `Colorpicker`) are **automatically tracked by `SaveManager`** using `opts.Flag` if provided, or `"<TabName>/<ElementName>"` as a fallback key.
+
+---
+
+## Section
+
+Adds an uppercase muted section heading.
+
+```lua
+local Section = Tab:AddSection("Movement")
+Section:Set("Character Movement")
+```
+
+**Returned API:**
+- `Section:Set(newTitle)` — Updates the section title text.
+
+---
+
+## Divider
+
+Adds a subtle horizontal divider line.
+
+```lua
+Tab:AddDivider()
+```
+
+---
+
+## Label
+
+Adds a single text card that automatically wraps and resizes vertically.
+
+```lua
+local StatusLabel = Tab:AddLabel("Status: Idle")
+
+StatusLabel:Set("Status: Running")
+-- Alias: StatusLabel:SetText("Status: Running")
+```
+
+**Returned API:**
+- `Label:Set(newText)` / `Label:SetText(newText)` — Updates the label text.
+
+---
+
+## Paragraph
+
+Adds a titled info card with wrapped body text.
+
+```lua
+local Info = Tab:AddParagraph({
+    Title = "Welcome",
+    Content = "Click any tab icon to open it, or click it again to close.",
+})
+
+Info:Set("Updated Title", "Updated body content.")
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Title` | `string` | `"Info"` | Bold card heading. |
+| `Content` | `string` | `""` | Wrapped description text. |
+
+**Returned API:**
+- `Paragraph:Set(newTitle, newContent)` — Updates title and/or body (pass `nil` to keep either unchanged).
+
+---
+
+## Button
+
+Adds a clickable/tappable button card with a right chevron indicator.
+
+```lua
+local ResetBtn = Tab:AddButton({
+    Name = "Reset Stats",
+    Description = "Restores WalkSpeed and JumpPower",
+    Callback = function()
+        print("Reset clicked!")
+    end,
+})
+
+ResetBtn:SetText("Restore Defaults", "New description")
+ResetBtn:Fire()
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"Button"` | Primary button text. |
+| `Description` | `string` | `nil` | Optional subtitle below `Name`. |
+| `Callback` | `function()` | `nil` | Called when clicked/tapped. |
+
+**Returned API:**
+- `Button:SetText(newName, newDescription)` — Updates button title and/or description.
+- `Button:Fire()` — Programmatically invokes `Callback`.
+
+---
+
+## Toggle
+
+Adds a pill switch toggle.
+
+```lua
+local SprintToggle = Tab:AddToggle({
+    Name = "Sprint Boost",
+    Description = "Increases WalkSpeed while active",
+    Default = false,
+    Flag = "SprintBoost",
+    Callback = function(enabled)
+        print("Sprint Boost:", enabled)
+    end,
+})
+
+print(SprintToggle.Value)
+SprintToggle:Set(true)         -- Updates UI & triggers Callback
+SprintToggle:Set(false, true)  -- Updates UI silently (no Callback)
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"Toggle"` | Toggle label. |
+| `Description` | `string` | `nil` | Optional subtitle. |
+| `Default` | `boolean` | `false` | Initial state. |
+| `Flag` | `string` | `nil` | Key in `PillDock.Flags` and `SaveManager` config files. |
+| `Callback` | `function(value: boolean)` | `nil` | Fired whenever the toggle changes. |
+
+**Returned API:**
+- `Toggle.Value` — Current `boolean` state.
+- `Toggle.Type` — `"Toggle"`.
+- `Toggle:Set(newVal, silent)` / `Toggle:SetValue(newVal, silent)` — Sets the toggle value; pass `silent = true` to suppress `Callback`.
+
+---
+
+## Slider
+
+Adds a multi-touch-safe horizontal slider with live value display.
+
+```lua
+local WalkSlider = Tab:AddSlider({
+    Name = "WalkSpeed",
+    Min = 16,
+    Max = 120,
+    Default = 16,
+    Increment = 1,
+    Suffix = " studs/s",
+    Flag = "WalkSpeed",
+    Callback = function(value)
+        print("WalkSpeed:", value)
+    end,
+})
+
+print(WalkSlider.Value)
+WalkSlider:Set(48)
+WalkSlider:Set(16, true) -- Silent update
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"Slider"` | Slider title. |
+| `Min` | `number` | `0` | Minimum value. |
+| `Max` | `number` | `100` | Maximum value. |
+| `Default` | `number` | `Min` | Starting value (clamped & snapped to `Increment`). |
+| `Increment` | `number` | `1` | Step size (supports decimals like `0.1` or `0.05`). |
+| `Suffix` | `string` | `""` | Unit label appended to the readout (e.g. `"%"`, `" studs/s"`). |
+| `Flag` | `string` | `nil` | Key in `PillDock.Flags` and `SaveManager`. |
+| `Callback` | `function(value: number)` | `nil` | Fired when the snapped value changes. |
+
+**Returned API:**
+- `Slider.Value` — Current `number` value.
+- `Slider.Type` — `"Slider"`.
+- `Slider:Set(newVal, silent)` / `Slider:SetValue(newVal, silent)` — Updates slider value (clamped & rounded to `Increment`).
+
+---
+
+## Dropdown
+
+Adds an inline expanding accordion dropdown supporting both **single-select** and **multi-select**, plus a full dynamic **Refresh API**.
+
+<Note>
+  Both `Tab:AddDropdown(opts)` and `Tab:Dropdown(opts)` are supported.
+</Note>
+
+```lua
+-- Single-select dropdown
+local CategoryDropdown = Tab:Dropdown({
+    Title = "Category", -- Name or Title
+    Options = { "Category 1", "Category 2", "Category 3" }, -- Options or Values
+    Default = "Category 1", -- Default or Value
+    AllowNull = false,
+    Multi = false,
+    Flag = "SelectedCategory",
+    Callback = function(selected)
+        print("Selected:", selected)
+    end,
+})
+
+-- Replace all options dynamically:
+CategoryDropdown:Refresh({ "New Category A", "New Category B" })
+
+-- Replace options while keeping current selection if it still exists:
+CategoryDropdown:Refresh({ "New Category A", "New Category B", "New Category C" }, true)
+
+-- Replace options and immediately fire Callback with the new value:
+CategoryDropdown:Refresh({ "New Category A", "New Category B" }, false, true)
+```
+
+```lua
+-- Multi-select dropdown
+local ModulesDropdown = Tab:AddDropdown({
+    Name = "Enabled Modules",
+    Options = { "Anti-AFK", "Auto-Rejoin", "FPS Counter", "Chat Logger" },
+    Default = { "FPS Counter" },
+    Multi = true,
+    Flag = "Modules",
+    Callback = function(selectedList)
+        print("Active:", table.concat(selectedList, ", "))
+    end,
+})
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` / `Title` | `string` | `"Dropdown"` | Dropdown label. |
+| `Options` / `Values` | `table` | `{}` | Array of option values to display. Displays `"No items found"` if empty. |
+| `Default` / `Value` | `any \| table` | First option (or `{}` for `Multi`) | Initial selection (array of values when `Multi = true`). |
+| `Multi` | `boolean` | `false` | Enables selecting multiple options at once. |
+| `AllowNull` | `boolean` | `false` | Allows `nil` selection when single-select has no default or is refreshed. |
+| `Flag` | `string` | `nil` | Key in `PillDock.Flags` and `SaveManager`. |
+| `Callback` | `function(value)` | `nil` | Receives the selected value (single) or an array of selected values (`Multi = true`). |
+
+**Returned API:**
+- `Dropdown.Value` — Currently selected value (single) or array of selected values (`Multi = true`).
+- `Dropdown.Options` — Current array of options.
+- `Dropdown.Multi` — `boolean`.
+- `Dropdown.Type` — `"Dropdown"`.
+- `Dropdown:Refresh(newOptions, keepSelection, fireCallback)` *(alias: `SetValues`)* — Replaces all dropdown options, rebuilds rows, smoothly animates height if expanded, prunes stale selections when `keepSelection = true`, and returns `Dropdown` for chaining.
+- `Dropdown:Set(val, silent)` / `Dropdown:SetValue(val, silent)` — Sets the selected value(s).
+- `Dropdown:GetOptions()` — Returns a shallow copy of the current options array.
+- `Dropdown:Add(item, keepSelection)` — Appends an option (ignores duplicates; `keepSelection` defaults to `true`).
+- `Dropdown:Remove(item, keepSelection)` — Removes an option (`keepSelection` defaults to `true`).
+- `Dropdown:Clear()` — Clears all options (`Refresh({}, false)`).
+
+---
+
+## Input
+
+Adds a labeled text input field.
+
+```lua
+local NameInput = Tab:AddInput({
+    Name = "Config Name",
+    Placeholder = "Enter name...",
+    Default = "",
+    Numeric = false,
+    ClearOnFocus = false,
+    Flag = "MyInput",
+    Callback = function(text, enterPressed)
+        print("Typed:", text, "Enter:", enterPressed)
+    end,
+})
+
+print(NameInput.Value)
+NameInput:Set("Preset 1")
+NameInput:Set("Preset 2", true) -- Silent update
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"Input"` | Input label. |
+| `Placeholder` | `string` | `"Type here..."` | Placeholder hint text when empty. |
+| `Default` | `string` | `""` | Initial text value. |
+| `Numeric` | `boolean` | `false` | Strips non-numeric characters (keeps digits, `.`, `-`) on focus lost. |
+| `ClearOnFocus` | `boolean` | `false` | Clears existing text when the box gains focus. |
+| `Flag` | `string` | `nil` | Key in `PillDock.Flags` and `SaveManager`. |
+| `Callback` | `function(value: string, enterPressed: boolean)` | `nil` | Fired when focus is lost. |
+
+**Returned API:**
+- `Input.Value` — Current `string` text.
+- `Input.Type` — `"Input"`.
+- `Input:Set(newText, silent)` / `Input:SetValue(newText, silent)` — Updates the input text.
+
+---
+
+## Keybind
+
+Adds a keyboard shortcut picker (press `Escape` or `Backspace` while listening to clear; on touch-only mobile devices without a keyboard, shows a friendly notice).
+
+```lua
+local CloseKey = Tab:AddKeybind({
+    Name = "Quick Close Tab",
+    Default = Enum.KeyCode.RightShift,
+    Flag = "QuickCloseKey",
+    Callback = function(key)
+        Window:CloseTab()
+    end,
+    ChangedCallback = function(newKey)
+        print("Keybind changed to:", newKey and newKey.Name or "None")
+    end,
+})
+
+print(CloseKey.Value)
+CloseKey:Set(Enum.KeyCode.F)
+CloseKey:Set("G") -- String KeyCode names also supported
+CloseKey:Set(nil) -- Clears keybind
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"Keybind"` | Keybind label. |
+| `Default` | `Enum.KeyCode \| nil` | `nil` | Initial bound key. |
+| `Flag` | `string` | `nil` | Key in `PillDock.Flags` and `SaveManager`. |
+| `Callback` | `function(key: Enum.KeyCode)` | `nil` | Fired when the bound key is pressed (outside game-processed input). |
+| `ChangedCallback` | `function(newKey: Enum.KeyCode \| nil)` | `nil` | Fired when the user rebinds or clears the key. |
+
+**Returned API:**
+- `Keybind.Value` — Current `Enum.KeyCode` or `nil`.
+- `Keybind.Type` — `"KeyPicker"`.
+- `Keybind:Set(keyCode)` / `Keybind:SetValue(keyCode)` — Sets the bound key (`Enum.KeyCode`, KeyCode name string, or `nil`).
+
+---
+
+## Colorpicker
+
+Adds a Colorpicker card with a live color swatch. Clicking/tapping the card or color box opens a centered HSV picker modal in front of the screen featuring:
+- 2D Saturation / Value square canvas
+- Horizontal rainbow Hue slider directly below the 2D canvas
+- Horizontal `Hex` + `R` / `G` / `B` input row directly below the Hue slider
+- Original vs. New color preview bar (click the Original half to revert)
+- `Cancel` and `Apply` buttons
+
+<Note>
+  Supported aliases: `Tab:Colorpicker(opts)`, `Tab:ColorPicker(opts)`, `Tab:AddColorpicker(opts)`, `Tab:AddColorPicker(opts)`.
+</Note>
+
+```lua
+local Colorpicker = Tab:Colorpicker({
+    Title = "Colorpicker",
+    Description = "Optional subtitle",
+    Default = Color3.fromRGB(0, 255, 0),
+    Flag = "HighlightColor",
+    Callback = function(color)
+        print("Selected color:", color)
+    end,
+})
+
+print(Colorpicker.Value)
+Colorpicker:Set(Color3.fromRGB(255, 80, 120))
+Colorpicker:Set("#00aaff", true) -- Hex strings & silent flag supported
+Colorpicker:Open()
+Colorpicker:Close()
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Title` / `Name` | `string` | `"Colorpicker"` | Card title and modal heading. |
+| `Description` | `string` | `nil` | Optional subtitle below `Title`. |
+| `Default` | `Color3` | `Color3.fromRGB(0, 255, 0)` | Initial color. |
+| `Flag` | `string` | `nil` | Key in `PillDock.Flags` and `SaveManager`. |
+| `Callback` | `function(color: Color3)` | `nil` | Fired when the user clicks **Apply** or `Set()` is called non-silently. |
+
+**Returned API:**
+- `Colorpicker.Value` — Current `Color3`.
+- `Colorpicker.Type` — `"ColorPicker"`.
+- `Colorpicker:Set(newColor, silent)` / `Colorpicker:SetValue(newColor, silent)` — Accepts a `Color3` or hex string (`"#ff00aa"` / `"ff00aa"`).
+- `Colorpicker:SetValueRGB(color)` — Linoria-compatible color setter.
+- `Colorpicker:Open()` — Opens the centered modal for this picker.
+- `Colorpicker:Close()` — Closes the colorpicker modal.

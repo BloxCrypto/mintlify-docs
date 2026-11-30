@@ -1,0 +1,77 @@
+---
+title: "User Profile tab, Theme Manager and Config Manager"
+sidebarTitle: "Profile & managers"
+description: "Use the built-in User Profile tab with Session Info, Theme Manager, Config Manager and Quick Actions, and call ThemeManager and SaveManager methods."
+keywords: ["ThemeManager", "SaveManager", "Config Manager", "User Profile tab", "AvatarTab", "themes"]
+---
+
+When `ShowAvatar = true` and `AvatarProfileTab = true` (the defaults), clicking/tapping your circular avatar on the right opens the built-in **User Profile tab** (`Window.AvatarTab`), which automatically includes:
+
+1. **Session Info** — Live FPS, Ping (`ms`), server player count, DisplayName / Username, UserId, and Account Age.
+2. **Theme Manager** — 5 live Colorpickers (`Background color`, `Main color`, `Accent color`, `Outline color`, `Font color`), Built-in `Theme list` dropdown, `Set theme as default`, custom theme save/load/refresh, and `Set custom theme as default`.
+3. **Config Manager (SaveManager)** — `Config name` input, `Config list` dropdown, `Create config`, `Load config`, `Overwrite config`, `Refresh config list`, `Set as autoload`, and live `Current autoload config` label.
+4. **Quick Actions** — `Copy UserId` and `Unload PillDock UI`.
+
+<Note>
+  **Safe Filesystem Fallback:** Both managers use executor filesystem functions (`isfolder`, `makefolder`, `isfile`, `readfile`, `writefile`, `listfiles`) when available and fall back to an in-memory store in restricted environments so your script never crashes.
+</Note>
+
+## ThemeManager API
+
+Accessible via `Window.ThemeManager` (and `PillDock.ThemeManager`).
+
+**Built-in Themes (9 included):**
+`Obsidian` *(PillDock default)*, `Default`, `BBot`, `Fatality`, `Jester`, `Mint`, `Tokyo Night`, `Ubuntu`, `Quartz`.
+
+**Storage paths:**
+- Custom themes: `<Folder>/themes/<name>.json`
+- Default theme pointer: `<Folder>/themes/default.txt`
+
+| Method | Description |
+| :--- | :--- |
+| `ThemeManager:SetFolder(folder)` | Changes the storage folder, builds subfolders, refreshes custom themes, and loads `default.txt` if present. |
+| `ThemeManager:ApplyTheme(themeName)` | Applies a built-in theme name or custom `.json` theme file and live-recolors the entire UI. |
+| `ThemeManager:ThemeUpdate()` | Syncs the 5 theme Colorpicker values into `Window.Theme` and refreshes all live UI elements. |
+| `ThemeManager:SaveDefault(themeName)` | Saves `themeName` to `<Folder>/themes/default.txt`. |
+| `ThemeManager:LoadDefault()` | Loads the saved default theme (if any) or falls back to `"Obsidian"`. |
+| `ThemeManager:SaveCustomTheme(file)` | Saves current 5 theme colors to `<Folder>/themes/<file>.json`. |
+| `ThemeManager:GetCustomTheme(file)` | Reads and decodes a custom theme table from `<Folder>/themes/<file>.json`. |
+| `ThemeManager:ReloadCustomThemes()` | Returns a sorted array of saved custom `.json` theme filenames. |
+| `ThemeManager:ApplyToTab(tab)` | Builds the Theme Manager UI section inside a custom tab (already mounted automatically in `Window.AvatarTab`). |
+
+```lua
+-- Programmatic example:
+Window.ThemeManager:SetFolder("MyHubSettings")
+Window.ThemeManager:ApplyTheme("Tokyo Night")
+```
+
+## SaveManager (Config Manager) API
+
+Accessible via `Window.SaveManager` (and `PillDock.SaveManager`).
+
+**Supported Element Types:** `Toggle`, `Slider`, `Dropdown` (single & multi), `ColorPicker`, `KeyPicker`, `Input`.
+
+**Storage paths:**
+- Config files: `<Folder>/settings/<name>.json`
+- Autoload pointer: `<Folder>/settings/autoload.txt`
+
+<Note>
+  **Autoload Behavior:** PillDock automatically calls `SaveManager:LoadAutoloadConfig()` via `task.defer` right after your script finishes creating tabs and elements (guarded so it never runs twice).
+</Note>
+
+| Method | Description |
+| :--- | :--- |
+| `SaveManager:SetFolder(folder)` | Changes the config storage folder and refreshes the config dropdown & autoload label. |
+| `SaveManager:Save(name)` | Serializes all non-ignored elements to `<Folder>/settings/<name>.json`. Returns `ok, err`. |
+| `SaveManager:Load(name)` | Loads `<Folder>/settings/<name>.json` and restores all saved element states. Returns `ok, err`. |
+| `SaveManager:RefreshConfigList()` | Returns a sorted array of saved config names (without `.json`). |
+| `SaveManager:LoadAutoloadConfig()` | Loads the config listed in `<Folder>/settings/autoload.txt` (runs once per window). |
+| `SaveManager:SetIgnoreIndexes(list)` | Excludes specific flag/element keys from being saved into config JSON files. |
+| `SaveManager:IgnoreThemeSettings()` | Excludes internal Theme Manager controls from config saves (called automatically). |
+| `SaveManager:BuildConfigSection(tab)` | Builds the Config Manager UI section inside a custom tab (already mounted automatically in `Window.AvatarTab`). |
+
+```lua
+-- Programmatic example:
+Window.SaveManager:SetFolder("MyHubSettings")
+Window.SaveManager:SetIgnoreIndexes({ "TemporarySearchInput" })
+```

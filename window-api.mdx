@@ -1,0 +1,99 @@
+---
+title: "Window API: CreateWindow options, properties and methods"
+sidebarTitle: "Window API"
+description: "Reference for PillDock:CreateWindow(config): every option and default, how the navigation bar lays out, plus Window properties and methods."
+keywords: ["CreateWindow", "Window", "pill dock", "navigation bar", "Minimize", "Destroy"]
+---
+
+The Window API creates the pill dock and returns a `Window` object you use to add tabs, open and close panels, minimize the dock and show notifications. This page lists every `CreateWindow` option, explains how the navigation bar lays out, and documents the `Window` properties and methods.
+
+## `PillDock:CreateWindow(config)`
+
+Creates the bottom-anchored pill dock `ScreenGui` and returns a `Window` object.
+
+```lua
+local Window = PillDock:CreateWindow({
+    Name = "PillDockUI",
+    Folder = "PillDockSettings",
+    Width = 540,
+    PanelHeight = 340,
+    Offset = 20,
+    Time = true,
+    Anim = true,
+    ShowAvatar = true,
+    AvatarProfileTab = true,
+    ShowCloseButton = true,
+    ToggleKey = Enum.KeyCode.RightControl,
+    Theme = nil,
+    OnAvatarClick = nil,
+})
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `Name` | `string` | `"PillDockUI"` | Name of the mounted `ScreenGui`. Replacing an existing GUI with the same name cleans up the old one automatically. |
+| `Folder` | `string` | `"PillDockSettings"` | Workspace folder used by the built-in Theme Manager (`<Folder>/themes/`) and Config Manager (`<Folder>/settings/`). |
+| `Width` | `number` | `540` | Preferred width (px) of the pill bar and panel. Automatically compresses/scales cleanly on narrow or mobile viewports. |
+| `PanelHeight` | `number` | `340` | Default height (px) of opened tab panels. Automatically clamped to fit the viewport height. |
+| `Offset` | `number` | `20` (`12` on mobile) | Bottom screen margin (px) below the pill bar. |
+| `Time` | `boolean` | `true` | Shows a live 12-hour clock (`h:mm AM/PM`, e.g. `9:07 PM`) on the left of the dock with no seconds. Set `false` to hide it. |
+| `Anim` | `boolean` | `true` | `true` plays the startup swipe-up animation greeting `"Hi, <Roblox username>"` before expanding into the full dock. `false` loads instantly with no animation. |
+| `ShowAvatar` | `boolean` | `true` | Displays the circular `LocalPlayer` headshot avatar button on the right side of the dock. |
+| `AvatarProfileTab` | `boolean` | `true` | Enables the built-in User Profile tab (Session Info, Theme Manager, Config Manager, Quick Actions) when clicking the avatar. |
+| `ShowCloseButton` | `boolean` | `true` | Displays the circular `X` button to temporarily minimize the dock into a draggable floating hamburger icon button. |
+| `ToggleKey` | `Enum.KeyCode \| false` | `Enum.KeyCode.RightControl` | PC keyboard shortcut to minimize/restore the dock (or toggle visibility when `ShowCloseButton = false`). Pass `false` to disable. |
+| `Theme` | `table \| nil` | `nil` | Optional custom color overrides (`BackgroundColor`, `MainColor`, `AccentColor`, `OutlineColor`, `FontColor`). |
+| `OnAvatarClick` | `function \| nil` | `nil` | Custom callback triggered when clicking the avatar if `ShowAvatar = true` and `AvatarProfileTab = false`. |
+
+## Navigation Bar Layout Behavior
+
+The dock is always anchored cleanly at the **bottom center** of the screen and is **undraggable**. When minimized via the `X` button, a **draggable** circular hamburger icon button appears so you can drag it anywhere on PC or Mobile and tap/click it to bring the dock back.
+
+The right cluster automatically adapts to your avatar settings:
+
+| Configuration | Right Cluster Layout |
+| :--- | :--- |
+| `ShowAvatar = true`, `AvatarProfileTab = true` | `[ X ] [ Profile Avatar ]` |
+| `ShowAvatar = true`, `AvatarProfileTab = false` | `[ Avatar ] [ X ]` (`X` automatically moves to the far-right end) |
+| `ShowAvatar = false` | `[ X ]` |
+
+## Window Properties & Methods
+
+### Properties
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `Window.ScreenGui` | `ScreenGui` | Root `ScreenGui` instance. |
+| `Window.PillBar` | `Frame` | Bottom pill dock frame. |
+| `Window.Panel` | `Frame` | Expandable tab content panel frame. |
+| `Window.ReopenButton` | `TextButton` | Draggable floating hamburger reopen button shown when minimized. |
+| `Window.Tabs` | `table` | Array of tabs created via `Window:AddTab`. |
+| `Window.ActiveTab` | `Tab \| nil` | Currently opened tab, or `nil` when closed. |
+| `Window.AvatarTab` | `Tab \| nil` | Built-in User Profile tab (when `ShowAvatar = true` and `AvatarProfileTab = true`). |
+| `Window.Theme` | `table` | Live theme color table. |
+| `Window.ThemeManager` | `table` | Built-in Theme Manager instance. |
+| `Window.SaveManager` | `table` | Built-in Config Manager (`SaveManager`) instance. |
+| `Window.Toggles` | `table` | Registry of all Toggle elements in this window. |
+| `Window.Options` | `table` | Registry of all Slider, Dropdown, Input, Keybind, and Colorpicker elements in this window. |
+| `Window.IsMobile` | `boolean` | `true` on touch-only mobile devices. |
+| `Window.Minimized` | `boolean` | `true` while temporarily hidden into the reopen button. |
+| `Window.Visible` | `boolean` | Current `ScreenGui.Enabled` state. |
+| `Window.Destroyed` | `boolean` | `true` after `Window:Destroy()` is called. |
+
+### Methods
+
+| Method | Description |
+| :--- | :--- |
+| `Window:AddTab(tabConfig)` | Adds a circular icon button to the dock and returns a `Tab` object. |
+| `Window:OpenTab(tabOrName)` | Opens a tab (by `Tab` object or string `Name`). Calling it on the currently active tab closes it. |
+| `Window:CloseTab()` | Smoothly closes whichever tab is currently open. |
+| `Window:Minimize()` | Temporarily closes the dock into the draggable hamburger reopen button. |
+| `Window:Restore()` | Restores the dock from its minimized state. |
+| `Window:ToggleMinimized()` | Toggles between minimized and restored states. |
+| `Window:IsMinimized()` | Returns `boolean` indicating whether the dock is currently minimized. |
+| `Window:GetActiveTab()` | Returns the currently opened `Tab`, or `nil`. |
+| `Window:SetVisible(state)` | Shows or hides the entire `ScreenGui` (`true` / `false`). |
+| `Window:ToggleVisible()` | Toggles `ScreenGui.Enabled`. |
+| `Window:Notify(opts)` | Displays a top-right toast notification (see [Notifications API](/notifications-api)). |
+| `Window:UpdateColors()` | Recomputes derived shades from `Window.Theme` and live-updates every registered UI element. (Alias: `Window:UpdateColorsUsingRegistry()`). |
+| `Window:Destroy()` | Disconnects all events, hides any active bound `CustomGui`, and destroys the `ScreenGui`. |
